@@ -1,0 +1,5 @@
+[29-Jan-2026 09:11:51 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'roi_percentage' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/cron/trigger-roi-distribution-v2.php:120
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/cron/trigger-roi-distribution-v2.php(120): mysqli_query(Object(mysqli), '\r\n        INSER...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/cron/trigger-roi-distribution-v2.php on line 120

@@ -1,0 +1,11 @@
+{
+    "name": "lenovo/web3-project",
+    "autoload": {
+        "psr-4": {
+            "Lenovo\\Web3Project\\": "src/"
+        }
+    },
+    "require": {
+        "web3p/web3.php": "^0.3.2"
+    }
+}

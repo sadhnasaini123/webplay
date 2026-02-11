@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webplay | Ultra-Premium Node Terminal</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="../js/security.js"></script>
+
+    <script>
+        const sessionWallet = localStorage.getItem('wallet');
+        if (!sessionWallet || sessionWallet === 'Not Connected') { window.location.href = 'index.html'; }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --cyan: #00d4ff; --cyan-glow: rgba(0, 212, 255, 0.4);
+            --magenta: #ff00ff; --magenta-glow: rgba(255, 0, 255, 0.3);
+            --green: #00ff88; --green-glow: rgba(0, 255, 136, 0.3);
+            --purple: #a855f7; --yellow: #ffd700; --orange: #ff6b35;
+            --bg-dark: #07070a; --bg-card: rgba(13, 13, 20, 0.98);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --gold: #ffd700; --gold-glow: rgba(255, 215, 0, 0.4);
+        }
+        
+        body { font-family: 'Rajdhani', sans-serif; background-color: var(--bg-dark); color: #ffffff; overflow-x: hidden; }
+
+        .bg-effects { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        .glow-orb { position: absolute; border-radius: 50%; filter: blur(100px); animation: orbFloat 15s ease-in-out infinite; }
+        .orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, var(--cyan) 0%, transparent 70%); top: -20%; left: -10%; opacity: 0.1; }
+        .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, var(--magenta) 0%, transparent 70%); bottom: -10%; right: -5%; opacity: 0.1; }
+        .orb-3 { width: 300px; height: 300px; background: radial-gradient(circle, var(--purple) 0%, transparent 70%); top: 40%; left: 40%; opacity: 0.05; }
+        
+        @keyframes orbFloat { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(40px, -40px) scale(1.1); } }
+        
+        .grid-pattern { position: fixed; inset: 0; background-image: linear-gradient(rgba(0, 212, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 212, 255, 0.02) 1px, transparent 1px); background-size: 60px 60px; z-index: 0; }
+
+        .glass-panel { background: var(--bg-card); backdrop-filter: blur(30px); border: 1px solid var(--glass-border); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); transition: all 0.3s ease; }
+        .glass-sidebar { background: #0a0a0f; border-right: 1px solid var(--glass-border); z-index: 50; }
+        
+        .nav-active { background: linear-gradient(90deg, rgba(0, 212, 255, 0.1) 0%, transparent 100%); color: var(--cyan) !important; border-right: 3px solid var(--cyan); }
+        .submenu { max-height: 0; overflow: hidden; transition: all 0.5s ease; opacity: 0; }
+        .submenu.open { max-height: 200px; opacity: 1; margin-top: 0.5rem; }
+        
+        .heading-font { font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+        .neon-text { text-shadow: 0 0 10px var(--cyan-glow); }
+        .gold-text { text-shadow: 0 0 15px var(--gold-glow); }
+
+        .ad-popup { width: 100%; max-width: 600px; border-radius: 40px; background: #000; border: 1px solid rgba(0, 212, 255, 0.4); position: relative; overflow: hidden; box-shadow: 0 0 100px rgba(0, 212, 255, 0.2); }
+        .timer-badge { position: absolute; top: 25px; left: 25px; background: #000; color: var(--cyan); padding: 8px 20px; border-radius: 14px; font-family: 'Orbitron'; font-weight: 900; border: 1px solid var(--cyan); z-index: 40; box-shadow: 0 0 15px var(--cyan-glow); }
+        .close-btn { position: absolute; top: 25px; right: 25px; background: rgba(255,255,255,0.05); color: #fff; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 50; cursor: pointer; backdrop-filter: blur(10px); transition: 0.4s; }
+        .close-btn:hover { background: #ef4444; transform: rotate(90deg); }
+        
+        .chart-bar { background: var(--cyan); border-radius: 4px; box-shadow: 0 0 15px var(--cyan-glow); animation: barGrow 1.2s ease-out; }
+        @keyframes barGrow { from { height: 0; } }
+
+        .lock-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 20; border-radius: inherit; }
+        .locked-content { filter: blur(2px) grayscale(1); opacity: 0.3; pointer-events: none; }
+
+        .royalty-card { background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 165, 0, 0.05) 100%); border: 1px solid rgba(255, 215, 0, 0.3); }
+        .royalty-card:hover { border-color: rgba(255, 215, 0, 0.6); box-shadow: 0 0 40px rgba(255, 215, 0, 0.2); }
+        .progress-bar-bg { background: rgba(255, 215, 0, 0.1); }
+        .progress-bar-fill { background: linear-gradient(90deg, #ffd700, #ff8c00); box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+
+        .promoted-banner { 
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.15) 0%, rgba(236, 72, 153, 0.1) 100%); 
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        .promoted-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer { 0% { left: -100%; } 100% { left: 100%; } }
+        .sponsored-badge { background: linear-gradient(135deg, #a855f7, #ec4899); font-size: 8px; padding: 2px 8px; border-radius: 4px; }
+    </style>
+</head>
+<body class="antialiased">
+    
+    <div class="bg-effects"><div class="glow-orb orb-1"></div><div class="glow-orb orb-2"></div><div class="glow-orb orb-3"></div></div>
+    <div class="grid-pattern"></div>
+
+    <div class="lg:hidden fixed top-0 left-0 right-0 p-4 glass-panel flex justify-between items-center z-[60]">
+        <span class="text-xl font-bold heading-font uppercase">WEB<span class="text-cyan-400">PLAY</span></span>
+        <button onclick="toggleSidebar()" class="p-2 bg-cyan-500/10 rounded-lg text-cyan-400"><i data-lucide="menu"></i></button>
+    </div>
+
+    <div class="flex h-screen overflow-hidden relative z-10">
+        <aside id="sidebar" class="glass-sidebar w-72 h-full fixed lg:static transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col justify-between py-8">
+            <div>
+                <div class="px-8 mb-12 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-cyan-400 to-fuchsia-600 rounded-xl flex items-center justify-center text-black shadow-lg shadow-cyan-500/20"><i data-lucide="activity" class="w-6 h-6"></i></div>
+                    <span class="text-2xl font-bold tracking-tighter uppercase heading-font">WEB<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-fuchsia-500">PLAY</span></span>
+                </div>
+                <nav class="px-4 space-y-2">
+                    <a href="dashboard.html" class="flex items-center gap-4 px-5 py-4 nav-active rounded-lg transition-all font-bold text-sm"><i data-lucide="layout-grid" class="w-5 h-5"></i> Dashboard</a>
+                    
+                    <a href="team.html" class="flex items-center gap-4 px-5 py-4 text-slate-400 hover:text-white transition-all font-bold text-sm"><i data-lucide="users" class="w-5 h-5"></i> My Team</a>
+                    <a href="deposit.html" class="flex items-center gap-4 px-5 py-4 text-slate-400 hover:text-white transition-all font-bold text-sm"><i data-lucide="zap" class="w-5 h-5"></i> Invest Now</a>
+                    <a href="withdrawal.html" class="flex items-center gap-4 px-5 py-4 text-slate-400 hover:text-white transition-all font-bold text-sm"><i data-lucide="credit-card" class="w-5 h-5"></i> Withdraw</a>
+                    <a href="permote.html" class="flex items-center gap-4 px-5 py-4 text-slate-400 hover:text-white transition-all font-bold text-sm"><i data-lucide="megaphone" class="w-5 h-5"></i> Promote Ad</a>
+                    
+                    <div class="nav-group">
+                        <button onclick="toggleSubmenu('inc-menu', this)" class="w-full flex items-center justify-between px-5 py-4 text-slate-400 hover:text-white transition-all font-bold text-sm">
+                            <div class="flex items-center gap-4"><i data-lucide="bar-chart-3" class="w-5 h-5"></i> Reports</div>
+                            <i data-lucide="chevron-down" class="w-4 h-4 transition-transform arrow-icon"></i>
+                        </button>
+                        <div id="inc-menu" class="submenu pl-14 space-y-3 border-l-2 border-slate-800 ml-7">
+                            <a href="roi-report.html" class="block text-xs text-slate-500 hover:text-cyan-400 uppercase font-black tracking-widest">ROI History</a>
+                            <a href="level-report.html" class="block text-xs text-slate-500 hover:text-cyan-400 uppercase font-black tracking-widest">Level Report</a>
+                        </div>
+                    </div>
+                    <a href="support.html" class="flex items-center gap-4 px-5 py-4 text-slate-400 hover:text-white transition-all font-bold text-sm"><i data-lucide="help-circle" class="w-5 h-5"></i> Support</a>
+                </nav>
+            </div>
+            <div class="px-6">
+                <button onclick="logout()" class="w-full py-4 rounded-2xl border border-rose-500/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-all font-black uppercase text-[10px] tracking-[0.2em] mb-6 flex items-center justify-center gap-2"><i data-lucide="power" class="w-4 h-4"></i> Disconnect</button>
+                <div class="p-4 rounded-2xl bg-slate-900 border border-white/5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-cyan-500/10 flex items-center justify-center text-cyan-400"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                    <div class="overflow-hidden"><p class="text-[9px] text-slate-500 uppercase font-black">Identity</p><p class="text-[10px] font-mono text-cyan-400 truncate uppercase" id="sideID">Verified</p></div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 h-full overflow-y-auto relative z-10 p-4 lg:p-12 pt-20 lg:pt-12 scroll-smooth">
+            <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6 animate__animated animate__fadeIn">
+                <div>
+                    <h1 class="text-4xl font-black text-white tracking-tighter uppercase heading-font">HELLO: <span id="userName" class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-green-400">LOADING</span></h1>
+                    <p id="accountId" class="text-slate-500 text-xs font-bold uppercase tracking-[0.3em] mt-2">Node Access ID: ...</p>
+                </div>
+                <div id="walletBadge" class="px-6 py-3 bg-slate-900/80 border border-slate-800 rounded-2xl text-xs font-mono text-cyan-300 flex items-center gap-3 shadow-xl">
+                    <div class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse shadow-[0_0_10px_#22c55e]"></div> <span class="tracking-widest">0x...</span>
+                </div>
+            </header>
+
+            <div id="promotedAdSection" class="promoted-banner glass-panel p-6 rounded-[2rem] mb-8 animate__animated animate__fadeInDown hidden">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="sponsored-badge text-white font-black uppercase tracking-wider">Sponsored</span>
+                        <span id="adChannelName" class="text-white font-bold text-sm"></span>
+                    </div>
+                    <button onclick="closePromotedAd()" class="text-slate-500 hover:text-white transition-all">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <a id="adLink" href="#" target="_blank" class="block">
+                    <div class="relative rounded-xl overflow-hidden">
+                        <img id="adThumbnail" src="" alt="Promoted Content" class="w-full h-48 md:h-64 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 right-4">
+                            <p class="text-white font-bold text-lg" id="adDisplayTitle"></p>
+                            <p class="text-purple-300 text-xs mt-1 flex items-center gap-2">
+                                <i data-lucide="external-link" class="w-3 h-3"></i> Click to watch
+                            </p>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-purple-500/80 px-3 py-1 rounded-full">
+                            <i data-lucide="play" class="w-4 h-4 text-white inline"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div id="roiTaskSection" class="glass-panel p-10 rounded-[3rem] border border-cyan-500/40 mb-12 animate__animated animate__fadeInDown relative overflow-hidden">
+                <div id="lockOverlay" class="lock-overlay hidden">
+                    <div class="text-center animate__animated animate__pulse animate__infinite">
+                        <i data-lucide="lock" class="w-16 h-16 text-rose-500 mx-auto mb-4"></i>
+                        <h3 class="text-white font-black uppercase text-xl heading-font">Protocol Locked</h3>
+                        <p class="text-slate-400 text-[10px] uppercase font-bold tracking-widest mt-2">Minimum $50 Investment Required to Mine</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row justify-between items-center gap-10" id="roiContent">
+                    <div class="max-w-xl text-center md:text-left">
+                        <div class="flex items-center justify-center md:justify-start gap-3 mb-3">
+                            <span class="px-3 py-1 bg-cyan-500 text-black text-[10px] font-black rounded-lg uppercase tracking-widest">Action Available</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-8 w-full md:w-auto">
+                        <div class="text-right hidden lg:block"><p class="text-[10px] text-slate-500 uppercase font-black tracking-widest mb-1">Session Quota</p><p id="adCountDisplay" class="text-3xl font-black font-mono text-white">0 / 0</p></div>
+                        <button id="watchAdBtn" onclick="openAdModal()" class="flex-1 md:flex-none px-12 py-6 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-black rounded-3xl active:scale-95 uppercase text-xs tracking-[0.2em] shadow-2xl hover:brightness-125 transition-all flex items-center justify-center gap-3">
+                            <i data-lucide="play-circle" class="w-6 h-6"></i> Play
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-5 mb-12">
+                <div class="glass-panel p-6 rounded-3xl group hover:border-cyan-500/30 transition-all text-center">
+                    <p class="text-slate-500 text-[10px] font-black uppercase mb-4 tracking-widest">Available Wallet</p>
+                    <h2 id="totalEarnings" class="text-2xl font-black font-mono text-cyan-400 neon-text">$0.000</h2>
+                </div>
+                <div class="glass-panel p-6 rounded-3xl group hover:border-orange-500/30 transition-all text-center">
+                    <p class="text-slate-500 text-[10px] font-black uppercase mb-4 tracking-widest">ROI Profit</p>
+                    <h2 id="roiIncome" class="text-2xl font-black font-mono text-orange-400">$0.000</h2>
+                </div>
+                <div class="glass-panel p-6 rounded-3xl group hover:border-fuchsia-500/30 transition-all text-center">
+                    <p class="text-slate-500 text-[10px] font-black uppercase mb-4 tracking-widest">Withdrawals</p>
+                    <h2 id="totalWithdrawal" class="text-2xl font-black font-mono text-fuchsia-400">$0.000</h2>
+                </div>
+                <div class="glass-panel p-6 rounded-3xl group hover:border-purple-500/30 transition-all text-center">
+                    <p class="text-slate-500 text-[10px] font-black uppercase mb-4 tracking-widest">Direct Yield</p>
+                    <h2 id="directIncome" class="text-2xl font-black font-mono text-purple-400">$0.000</h2>
+                </div>
+                <div class="glass-panel p-6 rounded-3xl group hover:border-yellow-500/30 transition-all text-center">
+                    <p class="text-slate-500 text-[10px] font-black uppercase mb-4 tracking-widest">Level Income</p>
+                    <h2 id="levelIncome" class="text-2xl font-black font-mono text-yellow-400">$0.000</h2>
+                </div>
+                <div class="glass-panel p-6 rounded-3xl group hover:border-green-500/30 transition-all text-center border-green-500/20">
+                    <p class="text-slate-500 text-[10px] font-black uppercase mb-4 tracking-widest">Net Investment</p>
+                    <h2 id="totalInvestment" class="text-2xl font-black font-mono text-green-400">$0.000</h2>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-5 mb-12">
+                <div class="glass-panel p-6 rounded-3xl text-center border border-emerald-500/20">
+                    <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-emerald-500/20 flex items-center justify-center">
+                        <i data-lucide="user-plus" class="w-6 h-6 text-emerald-400"></i>
+                    </div>
+                    <p class="text-slate-500 text-[10px] font-black uppercase mb-2 tracking-widest">Total Directs</p>
+                    <h2 id="totalDirectsCount" class="text-4xl font-black font-mono text-emerald-400">0</h2>
+                </div>
+                <div class="glass-panel p-6 rounded-3xl text-center border border-blue-500/20">
+                    <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-blue-500/20 flex items-center justify-center">
+                        <i data-lucide="users" class="w-6 h-6 text-blue-400"></i>
+                    </div>
+                    <p class="text-slate-500 text-[10px] font-black uppercase mb-2 tracking-widest">Total Team</p>
+                    <h2 id="totalTeamCount" class="text-4xl font-black font-mono text-blue-400">0</h2>
+                </div>
+            </div>
+
+            <div class="glass-panel p-8 rounded-[2.5rem] mb-12">
+                <h3 class="text-white font-black uppercase text-[10px] tracking-[0.4em] mb-6 heading-font">Global Referral Identity</h3>
+                <div class="flex flex-col md:flex-row gap-3">
+                    <input type="text" id="referralLink" readonly value="..." class="flex-1 bg-black border border-white/5 rounded-2xl px-6 py-4 text-sm text-cyan-200 font-mono outline-none focus:border-cyan-500/50 transition-all">
+                    <button onclick="copyRef()" id="copyBtn" class="px-10 py-4 bg-cyan-400 text-black font-black rounded-2xl active:scale-95 uppercase text-xs tracking-widest shadow-lg shadow-cyan-400/20">Copy Hash</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 mb-12">
+                <div class="lg:col-span-3 glass-panel p-10 rounded-[3rem]">
+                    <div class="flex justify-between items-center mb-10"><h4 class="text-slate-500 text-[10px] font-black uppercase tracking-[0.4em] heading-font">Revenue Analytics</h4><span class="text-[10px] text-cyan-400 font-bold bg-cyan-500/10 px-3 py-1 rounded-full uppercase">Real-time Node</span></div>
+                    <div class="h-48 flex items-end justify-between px-4 gap-2" id="revenueChart"></div>
+                </div>
+                <div class="lg:col-span-2 glass-panel p-10 rounded-[3rem] flex flex-col items-center justify-center text-center">
+                    <h4 class="text-slate-500 text-[10px] font-black uppercase tracking-[0.4em] mb-10 heading-font">Yield Distribution</h4>
+                    <div class="relative w-44 h-44">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 42 42">
+                            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#00d4ff" stroke-width="5" stroke-dasharray="45 55" stroke-linecap="round"></circle>
+                            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#ff00ff" stroke-width="5" stroke-dasharray="30 70" stroke-dashoffset="-45" stroke-linecap="round"></circle>
+                            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#00ff88" stroke-width="5" stroke-dasharray="25 75" stroke-dashoffset="-75" stroke-linecap="round"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center"><span id="donutTotal" class="text-2xl font-black font-mono text-white">$0</span><span class="text-[8px] text-slate-500 uppercase tracking-widest font-black">Total Yield</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="royaltySection" class="glass-panel royalty-card p-8 rounded-[3rem] mb-12 animate__animated animate__fadeInUp relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-yellow-500/10 to-transparent rounded-full blur-3xl"></div>
+                
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 relative z-10">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center shadow-lg shadow-yellow-500/30">
+                                <i data-lucide="crown" class="w-8 h-8 text-black"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-yellow-400/70 uppercase font-black tracking-[0.3em]">Royalty Club</p>
+                                <h3 id="royaltyRank" class="text-2xl font-black uppercase heading-font text-yellow-400 gold-text">Not Qualified</h3>
+                            </div>
+                        </div>
+                        <p class="text-slate-400 text-sm mb-4">Build direct business to unlock lifetime monthly royalty rewards!</p>
+                        
+                        <div class="mb-4">
+                            <div class="flex justify-between text-xs mb-2">
+                                <span class="text-slate-500 font-bold uppercase">Progress to <span id="nextRankLabel" class="text-yellow-400">Star</span></span>
+                                <span id="progressPercent" class="text-yellow-400 font-black">0%</span>
+                            </div>
+                            <div class="h-3 rounded-full progress-bar-bg overflow-hidden">
+                                <div id="royaltyProgressBar" class="h-full rounded-full progress-bar-fill transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 lg:gap-6">
+                        <div class="text-center p-4 bg-black/30 rounded-2xl border border-yellow-500/10">
+                            <p class="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-2">Direct Business</p>
+                            <h4 id="directBusiness" class="text-xl font-black font-mono text-white">$0</h4>
+                        </div>
+                        <div class="text-center p-4 bg-black/30 rounded-2xl border border-yellow-500/10">
+                            <p class="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-2">Monthly Royalty</p>
+                            <h4 id="monthlyRoyalty" class="text-xl font-black font-mono text-yellow-400 gold-text">$0</h4>
+                        </div>
+                        <div class="text-center p-4 bg-black/30 rounded-2xl border border-yellow-500/10 col-span-2">
+                            <p class="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-2">Total Royalty Earned</p>
+                            <h4 id="totalRoyaltyEarned" class="text-xl font-black font-mono text-green-400">$0</h4>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center gap-3">
+                        <button onclick="openRoyaltyModal()" class="px-8 py-4 bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-black rounded-2xl uppercase text-[10px] tracking-widest shadow-lg shadow-yellow-500/30 hover:brightness-110 transition-all flex items-center gap-2">
+                            <i data-lucide="trophy" class="w-4 h-4"></i> View Slabs
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="text-center text-slate-700 text-[10px] tracking-[1em] uppercase pb-16 heading-font">© 2026 web-play ENCRYPTED PROTOCOL</footer>
+        </main>
+    </div>
+
+   <div id="adModal" class="fixed inset-0 bg-black/98 z-[100] hidden items-center justify-center p-6 backdrop-blur-3xl">
+        <div class="ad-popup animate__animated animate__zoomIn">
+            <div class="close-btn" onclick="terminateMiningEarly()"><i data-lucide="x"></i></div>
+            <div class="timer-badge" id="adTimer">12s</div>
+            <div class="relative w-full h-[450px] bg-slate-900">
+                <iframe id="adYouTube" class="w-full h-full pointer-events-none" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                <div class="absolute inset-0 bg-transparent"></div> 
+            </div>
+            <div class="w-full bg-slate-950 h-3 relative overflow-hidden">
+                <div id="adProgressBar" class="h-full bg-cyan-500 transition-all duration-1000 linear" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+<div id="promoVideoModal" class="fixed inset-0 bg-black/95 z-[105] hidden items-center justify-center p-4 backdrop-blur-3xl">
+        <div class="w-full max-w-4xl bg-slate-900 rounded-[2rem] border border-purple-500/50 overflow-hidden animate__animated animate__fadeInUp relative">
+            <div class="absolute top-4 right-4 z-50">
+                <button onclick="closePromoVideo()" class="w-10 h-10 rounded-full bg-black/50 text-white border border-white/20 flex items-center justify-center hover:bg-red-500 transition-all">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="relative w-full aspect-video">
+                <iframe id="promoFrame" class="w-full h-full" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="p-6 bg-black">
+                <h3 class="text-xl font-bold text-white mb-1" id="promoModalTitle">Loading...</h3>
+                <p class="text-xs text-purple-400 font-mono uppercase tracking-widest">Sponsored Advertisement</p>
+            </div>
+        </div>
+    </div>
+    <div id="royaltyModal" class="fixed inset-0 bg-black/95 z-[100] hidden items-center justify-center p-4 backdrop-blur-3xl overflow-y-auto">
+        <div class="w-full max-w-3xl bg-gradient-to-b from-slate-900 to-black rounded-[2rem] border border-yellow-500/30 p-8 animate__animated animate__fadeInUp my-8">
+            <div class="flex justify-between items-center mb-8">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
+                        <i data-lucide="crown" class="w-6 h-6 text-black"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-black uppercase heading-font text-yellow-400">Royalty Club</h3>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-widest">Lifetime Monthly Income Slabs</p>
+                    </div>
+                </div>
+                <button onclick="closeRoyaltyModal()" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-red-500 transition-all">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-[10px] uppercase tracking-widest text-slate-500 border-b border-yellow-500/20">
+                            <th class="py-4 text-left font-black">Rank</th>
+                            <th class="py-4 text-center font-black">Business Required</th>
+                            <th class="py-4 text-center font-black">Monthly Income</th>
+                            <th class="py-4 text-right font-black">Special Reward</th>
+                        </tr>
+                    </thead>
+                    <tbody id="royaltySlabsBody" class="text-sm"></tbody>
+                </table>
+            </div>
+            <div class="mt-8 p-4 bg-yellow-500/10 rounded-xl border border-yellow-500/20">
+                <p class="text-[11px] text-yellow-400/80 text-center">
+                    <i data-lucide="info" class="w-4 h-4 inline mr-1"></i>
+                    Direct Business = Total deposits made by your Level 1 (Direct) referrals. Royalty is credited on 1st of every month.
+                </p>
+            </div>
+        </div>
+    </div>
+<script>
+    lucide.createIcons();
+    const wallet = localStorage.getItem('wallet');
+    
+    // Global variable to store video link
+    let currentPromoLink = ""; 
+
+    // --- Mining Logic (Earning Ads) ---
+    let miningTimer;
+    let isMiningRunning = false;
+    
+    const adPool = [
+        { vid: "hhNvFJW4wbE", title: "" },
+        { vid: "DhfXRXpmxBc", title: "" },
+        { vid: "EylfXvAN018", title: "" },
+        { vid: "vjvkDDZq7_8", title: "" },
+        { vid: "up8sIAyFTsg", title: "" },
+        { vid: "Qdxr0PcliZg", title: "" },
+        { vid: "d6l_GZ_hBqg", title: "" },
+        { vid: "g4xs_5rZdos", title: "" },
+        { vid: "79phlhutGLg", title: "" },
+        { vid: "-xZ7dw1DNnc", title: "" },
+        { vid: "CRnhlaM9S2c", title: "" }
+    ];
+
+    function openAdModal() {
+        const currentWallet = localStorage.getItem('wallet');
+        if(!currentWallet) return;
+        
+        isMiningRunning = true;
+        document.getElementById('watchAdBtn').disabled = true;
+
+        let rdm = adPool[Math.floor(Math.random() * adPool.length)];
+        const iframe = document.getElementById('adYouTube');
+        const adModal = document.getElementById('adModal');
+
+        if (iframe && adModal) {
+            iframe.src = `https://www.youtube.com/embed/${rdm.vid}?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1`;
+            if(document.getElementById('adTitle')) document.getElementById('adTitle').innerText = rdm.title;
+            adModal.style.display = 'flex';
+            startMiningTimer(); 
+        }
+    }
+
+    function startMiningTimer() {
+        const tD = document.getElementById('adTimer');
+        const bR = document.getElementById('adProgressBar');
+        let s = 12;
+        
+        if(tD) tD.innerText = s + 's';
+        if(bR) bR.style.width = '0%';
+        
+        if (miningTimer) clearInterval(miningTimer);
+
+        miningTimer = setInterval(() => {
+            s--;
+            if(tD) tD.innerText = s + 's';
+            if(bR) bR.style.width = ((12 - s) / 12 * 100) + '%';
+            
+            if(s <= 0) { 
+                clearInterval(miningTimer); 
+                isMiningRunning = false; 
+                document.getElementById('adYouTube').src = ""; 
+                syncFinalReward(); 
+            }
+        }, 1000);
+    }
+
+    function terminateMiningEarly() {
+        if(isMiningRunning) {
+            if(confirm("TERMINAL ALERT: Terminating will result in $0.000 reward. Exit?")) {
+                clearInterval(miningTimer);
+                document.getElementById('adYouTube').src = "";
+                document.getElementById('adModal').style.display = 'none';
+                document.getElementById('watchAdBtn').disabled = false;
+                isMiningRunning = false;
+            }
+        } else { 
+            document.getElementById('adModal').style.display = 'none'; 
+        }
+    }
+
+    // --- PROMOTED AD LOGIC (FIXED) ---
+
+    // 1. Better ID Extractor (Works for Shorts, Watch, Embed)
+    function getYoutubeId(url) {
+        if (!url) return null;
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+        const match = url.match(regExp);
+        return (match && match[2].length === 11) ? match[2] : null;
+    }
+
+    async function fetchPromotedAd() {
+        try {
+            // mode=random is essential
+            const res = await fetch(`../backend/api/get-promoted-ads.php?mode=random&wallet=${wallet}&t=${Date.now()}`);
+            const data = await res.json();
+            
+            if(data.status === "success" && data.promoted_ad) {
+                const ad = data.promoted_ad;
+                currentPromoLink = ad.video_link;
+
+                // Update Text
+                const section = document.getElementById('promotedAdSection');
+                document.getElementById('adChannelName').innerText = ad.channel_name;
+                document.getElementById('adDisplayTitle').innerText = ad.channel_name;
+                if(document.getElementById('promoModalTitle')) {
+                    document.getElementById('promoModalTitle').innerText = ad.channel_name;
+                }
+                
+                // Set Thumbnail
+                let vidId = getYoutubeId(ad.video_link);
+                let thumb = ad.video_link; 
+                if (vidId) {
+                    thumb = `https://img.youtube.com/vi/${vidId}/mqdefault.jpg`;
+                }
+                document.getElementById('adThumbnail').src = thumb;
+
+                // --- CRITICAL FIX: Overwrite the Link Behavior ---
+                // Agar aapke HTML me <a> tag hai, toh hum uska redirect rok denge
+                const adLink = document.getElementById('adLink');
+                if (adLink) {
+                    adLink.removeAttribute('target');
+                    adLink.href = "javascript:void(0)"; // Redirect band
+                    adLink.onclick = function(e) {
+                        e.preventDefault(); // Default click band
+                        playPromotedVideo(); // Hamara function chalao
+                    };
+                } else {
+                    // Agar <a> tag nahi hai, toh pure section pe click lagao
+                    section.onclick = playPromotedVideo;
+                }
+                
+                // Show Banner
+                section.classList.remove('hidden');
+                lucide.createIcons();
+            }
+        } catch(e) { console.log("Ad error:", e); }
+    }
+
+    // 3. Play Video Function
+    function playPromotedVideo() {
+        console.log("Attempting to play:", currentPromoLink);
+        
+        if(!currentPromoLink) return;
+
+        const vidId = getYoutubeId(currentPromoLink);
+        const modal = document.getElementById('promoVideoModal');
+        const frame = document.getElementById('promoFrame');
+
+        if(vidId && modal && frame) {
+            // Embed URL create karo
+            const embedUrl = `https://www.youtube.com/embed/${vidId}?autoplay=1&rel=0&modestbranding=1`;
+            frame.src = embedUrl;
+            modal.style.display = 'flex'; // Modal show karo
+        } else {
+            console.log("Not a YouTube link, opening in new tab");
+            window.open(currentPromoLink, '_blank');
+        }
+    }
+
+    function closePromoVideo() {
+        const frame = document.getElementById('promoFrame');
+        if(frame) frame.src = ""; // Stop video
+        document.getElementById('promoVideoModal').style.display = 'none';
+    }
+
+    function closePromotedAd() {
+        document.getElementById('promotedAdSection').classList.add('hidden');
+    }
+
+    // --- Helper Functions ---
+    function copyRef() { 
+        const l = document.getElementById("referralLink"); 
+        navigator.clipboard.writeText(l.value); 
+        const b = document.getElementById('copyBtn'); 
+        b.innerText = "LINK SECURED!"; 
+        setTimeout(() => b.innerText = "Copy Hash", 2000); 
+    }
+
+    function logout() { 
+        if(confirm("Terminate Secure Terminal Session?")) { 
+            localStorage.clear(); 
+            window.location.href='index.html'; 
+        } 
+    }
+
+    // Charts & Logic
+    const revHeights = [30, 70, 40, 90, 60, 100, 75, 95, 55, 85, 45, 100];
+    const revBox = document.getElementById('revenueChart');
+    if(revBox) {
+        revHeights.forEach((h, i) => {
+            const b = document.createElement('div');
+            b.className = 'chart-bar flex-1';
+            b.style.height = h + '%';
+            b.style.animationDelay = (i * 0.08) + 's';
+            revBox.appendChild(b);
+        });
+    }
+
+    const royaltySlabs = [
+        { rank: 'Star', business: 3000, monthly: 50, reward: 'Life Time', icon: '⭐' },
+        { rank: 'Super Star', business: 5000, monthly: 100, reward: 'Life Time', icon: '🌟' },
+        { rank: 'Silver', business: 10000, monthly: 200, reward: 'Life Time', icon: '🥈' },
+        { rank: 'Gold', business: 25000, monthly: 500, reward: '-', icon: '🥇' },
+        { rank: 'Emerald', business: 50000, monthly: 1100, reward: '-', icon: '💎' },
+        { rank: 'Diamond', business: 125000, monthly: 2500, reward: '-', icon: '💠' },
+        { rank: 'Crown', business: 250000, monthly: 5000, reward: '+ Audi Car', icon: '👑' },
+        { rank: 'Kohinoor', business: 500000, monthly: 10000, reward: '+ Defender Car', icon: '🏆' }
+    ];
+
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+    function toggleSubmenu(id, btn) {
+        const m = document.getElementById(id);
+        m.classList.toggle('open');
+        btn.querySelector('.arrow-icon').classList.toggle('rotate-180');
+    }
+
+    function openRoyaltyModal() {
+        const modal = document.getElementById('royaltyModal');
+        modal.style.display = 'flex';
+        const tbody = document.getElementById('royaltySlabsBody');
+        tbody.innerHTML = '';
+        royaltySlabs.forEach((slab) => {
+            const currentBiz = parseFloat(document.getElementById('directBusiness').innerText.replace(/[$,]/g, '')) || 0;
+            const isAchieved = currentBiz >= slab.business;
+            const rowClass = isAchieved ? 'bg-yellow-500/10' : '';
+            const checkMark = isAchieved ? '<span class="text-green-400 ml-2">✓</span>' : '';
+            tbody.innerHTML += `
+                <tr class="${rowClass} border-b border-white/5 hover:bg-white/5 transition-all">
+                    <td class="py-4 font-black text-white"><span class="text-xl mr-2">${slab.icon}</span>${slab.rank}${checkMark}</td>
+                    <td class="py-4 text-center font-mono text-cyan-400">$${slab.business.toLocaleString()}</td>
+                    <td class="py-4 text-center font-mono text-yellow-400 font-black">$${slab.monthly.toLocaleString()}/mo</td>
+                    <td class="py-4 text-right ${slab.reward.includes('+') ? 'text-green-400' : 'text-slate-500'}">${slab.reward}</td>
+                </tr>`;
+        });
+        lucide.createIcons();
+    }
+
+    function closeRoyaltyModal() { document.getElementById('royaltyModal').style.display = 'none'; }
+
+    // Init Functions
+    async function fetchDashboardData() {
+        try {
+            const res = await fetch(`../backend/api/get-user.php?wallet=${wallet}&t=${Date.now()}`);
+            const data = await res.json();
+            if(data.status !== "success") return;
+
+            const f = (v) => '$' + parseFloat(v || 0).toLocaleString(undefined, {minimumFractionDigits: 5, maximumFractionDigits: 5});
+            const fInt = (v) => '$' + parseFloat(v || 0).toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
+
+            document.getElementById('userName').innerText = data.name.toUpperCase();
+            document.getElementById('accountId').innerText = 'NODE ACCESS ID: ' + data.account_id;
+            document.getElementById('walletBadge').innerHTML = `<div class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse shadow-[0_0_10px_#22c55e]"></div> ${wallet.substring(0, 8)}...${wallet.slice(-6)}`;
+            document.getElementById('sideID').innerText = wallet.substring(0, 10) + '...';
+            document.getElementById('referralLink').value = `${window.location.origin}/frontend/index.html?ref=${data.account_id}`;
+
+            document.getElementById('totalEarnings').innerText = f(data.balance);
+            document.getElementById('roiIncome').innerText = f(data.roi_income);
+            document.getElementById('directIncome').innerText = f(data.direct_income);
+            document.getElementById('levelIncome').innerText = f(data.level_income);
+            document.getElementById('totalInvestment').innerText = f(data.total_investment);
+            document.getElementById('totalWithdrawal').innerText = f(data.total_withdrawal || 0);
+            document.getElementById('donutTotal').innerText = f(data.total_income);
+
+            if (data.royalty_data) {
+                const rd = data.royalty_data;
+                document.getElementById('directBusiness').innerText = fInt(data.direct_business);
+                document.getElementById('monthlyRoyalty').innerText = fInt(rd.monthly_royalty);
+                document.getElementById('totalRoyaltyEarned').innerText = f(rd.total_royalty_earned);
+                document.getElementById('royaltyRank').innerText = rd.current_rank || 'Not Qualified';
+                document.getElementById('nextRankLabel').innerText = rd.next_rank || 'MAX RANK';
+                document.getElementById('progressPercent').innerText = rd.progress_percentage + '%';
+                document.getElementById('royaltyProgressBar').style.width = rd.progress_percentage + '%';
+            }
+
+            const lockOverlay = document.getElementById('lockOverlay');
+            const roiContent = document.getElementById('roiContent');
+            const miningBtn = document.getElementById('watchAdBtn');
+
+            if (data.max_ads === 0) {
+                lockOverlay.classList.remove('hidden');
+                roiContent.classList.add('locked-content');
+                document.getElementById('adCountDisplay').innerText = "LOCKED";
+            } else if (data.remaining_ads > 0) {
+                lockOverlay.classList.add('hidden');
+                roiContent.classList.remove('locked-content');
+                miningBtn.disabled = false;
+                document.getElementById('adCountDisplay').innerText = `${data.remaining_ads} / ${data.max_ads}`;
+            } else {
+                lockOverlay.classList.add('hidden');
+                roiContent.classList.remove('locked-content');
+                miningBtn.disabled = true;
+                miningBtn.innerText = "SESSIONS COMPLETED ✅";
+                document.getElementById('adCountDisplay').innerText = `0 / ${data.max_ads}`;
+            }
+        } catch (err) { console.error("Sync Failure:", err); }
+    }
+
+    async function fetchTeamCounts() {
+        try {
+            const teamRes = await fetch(`../backend/api/get-total-team.php?wallet=${wallet}`);
+            const teamData = await teamRes.json();
+            if(teamData.status === 'success') {
+                let level1Count = (teamData.level_summary && teamData.level_summary[1]) || 0;
+                document.getElementById('totalDirectsCount').innerText = level1Count;
+                let totalTeam = (Array.isArray(teamData.team)) ? teamData.team.length : (teamData.summary ? teamData.summary.total_members : 0);
+                document.getElementById('totalTeamCount').innerText = totalTeam;
+            }
+        } catch(e) { console.error('Team Count Error:', e); }
+    }
+
+    async function syncFinalReward() {
+        try {
+            const res = await fetch('../backend/api/process-ad.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ wallet: wallet })
+            });
+            const out = await res.json();
+            document.getElementById('adModal').style.display = 'none';
+            if(out.status === 'success') { 
+                fetchDashboardData(); 
+                alert("NODE VERIFIED: Profit successfully synchronized."); 
+            } else { alert("Session Error: " + out.message); }
+        } catch (e) { alert("Terminal Error: Sync failed."); }
+        document.getElementById('watchAdBtn').disabled = false;
+    }
+
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeRoyaltyModal(); closePromoVideo(); } });
+
+    // Initialize
+    if(wallet) { 
+        fetchDashboardData(); 
+        fetchPromotedAd();
+        fetchTeamCounts(); 
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+[03-Feb-2026 13:40:06 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'days' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:46
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(46): mysqli_query(Object(mysqli), 'INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 46
+[03-Feb-2026 13:40:15 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'days' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:46
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(46): mysqli_query(Object(mysqli), 'INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 46
+[03-Feb-2026 13:40:24 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'days' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:46
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(46): mysqli_query(Object(mysqli), 'INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 46
+[03-Feb-2026 13:40:31 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'days' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:46
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(46): mysqli_query(Object(mysqli), 'INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 46
+[03-Feb-2026 13:45:00 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'days' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:46
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(46): mysqli_query(Object(mysqli), 'INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 46
+[03-Feb-2026 13:45:06 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'days' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:46
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(46): mysqli_query(Object(mysqli), 'INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 46
+[03-Feb-2026 14:02:18 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'expiry_date' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:46
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(46): mysqli_query(Object(mysqli), 'INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 46
+[03-Feb-2026 14:02:26 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'expiry_date' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:46
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(46): mysqli_query(Object(mysqli), 'INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 46
+[03-Feb-2026 14:02:54 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'expiry_date' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:46
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(46): mysqli_query(Object(mysqli), 'INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 46
+[03-Feb-2026 14:02:59 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'expiry_date' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:46
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(46): mysqli_query(Object(mysqli), 'INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 46
+[03-Feb-2026 14:03:36 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'expiry_date' in 'INSERT INTO' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:46
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(46): mysqli_query(Object(mysqli), 'INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 46
+[03-Feb-2026 14:26:36 UTC] PHP Parse error:  syntax error, unexpected token ":", expecting "]" in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 60
+[03-Feb-2026 15:15:01 UTC] Deposit Error: Unknown column 'total_investment' in 'SET'
+[03-Feb-2026 15:25:00 UTC] Deposit Error: Unknown column 'total_investment' in 'SET'
+[03-Feb-2026 15:28:29 UTC] Deposit Error: Unknown column 'total_investment' in 'SET'
+[04-Feb-2026 05:52:48 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'roi_income' in 'SELECT' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:156
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(156): mysqli_query(Object(mysqli), '\r\n        SELEC...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 156
+[04-Feb-2026 05:52:52 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'roi_income' in 'SELECT' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:156
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(156): mysqli_query(Object(mysqli), '\r\n        SELEC...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 156
+[04-Feb-2026 06:24:34 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'roi_income' in 'SELECT' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:156
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(156): mysqli_query(Object(mysqli), '\r\n        SELEC...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 156
+[04-Feb-2026 06:24:39 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'roi_income' in 'SELECT' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:156
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(156): mysqli_query(Object(mysqli), '\r\n        SELEC...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 156
+[04-Feb-2026 06:47:46 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'roi_income' in 'SELECT' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:156
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(156): mysqli_query(Object(mysqli), '\r\n        SELEC...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 156
+[04-Feb-2026 07:53:04 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'roi_income' in 'SELECT' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:156
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(156): mysqli_query(Object(mysqli), '\r\n        SELEC...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 156
+[04-Feb-2026 07:53:08 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'roi_income' in 'SELECT' in /home/redhash/webplay.buzz/backend/api/promote-ad.php:156
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/promote-ad.php(156): mysqli_query(Object(mysqli), '\r\n        SELEC...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/promote-ad.php on line 156
+[04-Feb-2026 10:29:39 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Duplicate entry '2-0x9b69ceed1b8ca01bc382e9b93a1e47a28dde8218-2026-02-04' for key 'unique_daily_view' in /home/redhash/webplay.buzz/backend/api/get-promoted-ads.php:44
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/get-promoted-ads.php(44): mysqli->query('INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/get-promoted-ads.php on line 44
+[04-Feb-2026 10:29:42 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Duplicate entry '2-0x9b69ceed1b8ca01bc382e9b93a1e47a28dde8218-2026-02-04' for key 'unique_daily_view' in /home/redhash/webplay.buzz/backend/api/get-promoted-ads.php:44
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/get-promoted-ads.php(44): mysqli->query('INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/get-promoted-ads.php on line 44
+[04-Feb-2026 10:29:46 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Duplicate entry '2-0x9b69ceed1b8ca01bc382e9b93a1e47a28dde8218-2026-02-04' for key 'unique_daily_view' in /home/redhash/webplay.buzz/backend/api/get-promoted-ads.php:44
+Stack trace:
+#0 /home/redhash/webplay.buzz/backend/api/get-promoted-ads.php(44): mysqli->query('INSERT INTO ad_...')
+#1 {main}
+  thrown in /home/redhash/webplay.buzz/backend/api/get-promoted-ads.php on line 44

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw Funds</title>
+   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap');
+
+    :root {
+        --primary: #22d3ee;
+        --primary-hover: #1ab0c7;
+        --bg-dark: #020617;
+        --card-glass: rgba(15, 23, 42, 0.7);
+        --text-main: #ffffff;
+        --text-muted: #94a3b8;
+    }
+
+    body { 
+        font-family: 'Space Grotesk', sans-serif; 
+        background-color: var(--bg-dark); 
+        color: var(--text-main);
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        padding: 40px 20px;
+        min-height: 100vh;
+        background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #020617 75%);
+    }
+
+    .card {
+        background: var(--card-glass);
+        backdrop-filter: blur(20px);
+        width: 100%; 
+        max-width: 450px; 
+        padding: 30px;
+        border-radius: 24px; 
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        text-align: center; 
+        margin-bottom: 40px;
+        position: relative;
+    }
+
+    .card::before {
+        content: '';
+        position: absolute;
+        top: -40px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 120px;
+        background: var(--primary);
+        filter: blur(80px);
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+    h2 { 
+        color: var(--primary); 
+        margin-bottom: 20px; 
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-shadow: 0 0 15px rgba(34, 211, 238, 0.3);
+    }
+    
+    h3 {
+        color: var(--text-main);
+        margin-bottom: 15px;
+        font-weight: 500;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-size: 16px;
+    }
+
+    .balance-box {
+        background: rgba(34, 211, 238, 0.1); 
+        color: var(--primary); 
+        padding: 15px; 
+        border-radius: 12px;
+        font-size: 18px; 
+        font-weight: bold; 
+        margin-bottom: 25px; 
+        border: 1px solid rgba(34, 211, 238, 0.2);
+    }
+
+    .rules-box {
+        background: rgba(34, 211, 238, 0.05);
+        border: 1px solid rgba(34, 211, 238, 0.15);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        text-align: left;
+    }
+
+    .rules-box h4 {
+        color: var(--primary);
+        margin: 0 0 15px 0;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .rules-box ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .rules-box li {
+        color: var(--text-muted);
+        font-size: 13px;
+        margin-bottom: 10px;
+        padding-left: 5px;
+        line-height: 1.6;
+    }
+
+    .rules-box li strong {
+        color: var(--text-main);
+    }
+
+    input {
+        width: 100%; 
+        padding: 16px; 
+        margin: 10px 0; 
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px; 
+        font-size: 16px; 
+        color: white;
+        outline: none;
+        transition: 0.3s;
+        box-sizing: border-box;
+        font-family: 'Space Grotesk', sans-serif;
+    }
+
+    input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 15px rgba(34, 211, 238, 0.2);
+    }
+
+    button {
+        width: 100%; 
+        padding: 16px; 
+        background: var(--primary); 
+        color: #000;
+        border: none; 
+        border-radius: 12px; 
+        font-size: 16px; 
+        cursor: pointer;
+        transition: 0.3s; 
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: 10px;
+        box-shadow: 0 4px 15px rgba(34, 211, 238, 0.3);
+    }
+
+    button:hover { 
+        background: var(--primary-hover); 
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(34, 211, 238, 0.4);
+    }
+
+    button:disabled { 
+        background: #334155; 
+        color: #64748b;
+        cursor: not-allowed; 
+        transform: none;
+        box-shadow: none;
+    }
+
+    table { 
+        width: 100%; 
+        max-width: 450px; 
+        border-collapse: separate; 
+        border-spacing: 0 8px;
+        background: transparent; 
+    }
+
+    th { 
+        text-align: left; 
+        padding: 10px; 
+        color: var(--text-muted); 
+        font-size: 12px; 
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    tbody tr {
+        background: rgba(30, 41, 59, 0.5);
+        transition: 0.3s;
+    }
+    
+    tbody tr:hover {
+        background: rgba(34, 211, 238, 0.05);
+    }
+
+    td { 
+        padding: 15px; 
+        font-size: 14px; 
+        color: white;
+        border-top: 1px solid rgba(255,255,255,0.05);
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    td:first-child { border-left: 1px solid rgba(255,255,255,0.05); border-radius: 10px 0 0 10px; }
+    td:last-child { border-right: 1px solid rgba(255,255,255,0.05); border-radius: 0 10px 10px 0; }
+
+    .badge-paid { 
+        background: rgba(34, 197, 94, 0.2); 
+        color: #4ade80; 
+        padding: 4px 10px; 
+        border-radius: 20px; 
+        font-size: 11px; 
+        font-weight: bold;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .badge-pending { 
+        background: rgba(234, 179, 8, 0.2); 
+        color: #facc15; 
+        padding: 4px 10px; 
+        border-radius: 20px; 
+        font-size: 11px; 
+        font-weight: bold;
+        border: 1px solid rgba(234, 179, 8, 0.3);
+    }
+
+    .badge-rejected { 
+        background: rgba(239, 68, 68, 0.2); 
+        color: #f87171; 
+        padding: 4px 10px; 
+        border-radius: 20px; 
+        font-size: 11px; 
+        font-weight: bold;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+</style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Withdraw USDT</h2>
+        
+        <div class="balance-box">
+            Available: $<span id="myBalance">0.00</span> USDT
+        </div>
+
+        
+
+        <input type="text" id="walletAddr" placeholder="Paste Your Wallet Address (BEP20)">
+        <input type="number" id="amount" placeholder="Amount (Multiple of $5, Min: $5)" step="5" min="5">
+        
+        <button id="btnWithdraw" onclick="submitWithdraw()">Request Withdrawal</button>
+        <p id="msg" style="margin-top: 15px; font-size: 14px;"></p>
+    </div>
+
+    <h3>Recent Withdrawals</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+                
+            </tr>
+        </thead>
+        <tbody id="historyList">
+            <tr><td colspan="4" style="text-align:center; color: #64748b;">Loading...</td></tr>
+        </tbody>
+    </table>
+
+<script>
+    let userWallet = '';
+
+document.addEventListener("DOMContentLoaded", () => {
+    // Get wallet from localStorage
+    userWallet = localStorage.getItem('wallet');
+    
+    if(!userWallet) {
+        alert('Please login first');
+        window.location.href = 'index.html';
+        return;
+    }
+
+    // 🔥 AUTOFILL LOGIC START
+    const walletInput = document.getElementById('walletAddr');
+    if(walletInput) {
+        walletInput.value = userWallet; // Wallet address yahan fill ho jayega
+        walletInput.readOnly = true;    // User isse change nahi kar payega (Security fix)
+        walletInput.style.opacity = "0.7"; 
+        walletInput.style.cursor = "not-allowed";
+    }
+    // 🔥 AUTOFILL LOGIC END
+    
+    // Load balance from get-user.php
+    fetch(`../backend/api/get-user.php?wallet=${userWallet}`) 
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === 'success') {
+            document.getElementById('myBalance').innerText = parseFloat(data.balance).toFixed(3); // 3 decimal for accuracy
+        } else {
+            document.getElementById('myBalance').innerText = '0.000';
+        }
+    })
+    .catch(err => {
+        console.error('Error loading balance:', err);
+        document.getElementById('myBalance').innerText = '0.000';
+    });
+
+    // Load withdrawal history
+    loadHistory(); 
+});
+
+    function submitWithdraw() {
+        const wallet = document.getElementById('walletAddr').value;
+        const amount = parseFloat(document.getElementById('amount').value);
+        const btn = document.getElementById('btnWithdraw');
+        const msg = document.getElementById('msg');
+        const currentBalance = parseFloat(document.getElementById('myBalance').innerText);
+
+        // Validation
+        if(!wallet || !amount) {
+            msg.style.color = "red";
+            msg.innerText = "❌ Please enter Wallet Address and Amount";
+            return;
+        }
+
+        // Check if today is Monday
+        const today = new Date().getDay();
+        if(today !== 1) {
+            msg.style.color = "red";
+            msg.innerText = "❌ Withdrawals are only allowed on Monday!";
+            return;
+        }
+
+        if(amount < 5) {
+            msg.style.color = "red";
+            msg.innerText = "❌ Minimum withdrawal is $5 USDT";
+            return;
+        }
+
+        if(amount % 5 !== 0) {
+            msg.style.color = "red";
+            msg.innerText = "❌ Amount must be a multiple of $5";
+            return;
+        }
+
+        if(amount > currentBalance) {
+            msg.style.color = "red";
+            msg.innerText = "❌ Insufficient balance";
+            return;
+        }
+
+        const adminFee = (amount * 0.05).toFixed(2);
+        const netAmount = (amount - adminFee).toFixed(2);
+
+        if(!confirm(`Withdraw $${amount} USDT?\n\nAdmin Fee (5%): $${adminFee}\nYou will receive: $${netAmount} USDT\n\nNote: Amount will be deducted after admin approval.`)) {
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Processing...";
+        msg.innerText = "Submitting request...";
+        msg.style.color = "#22d3ee";
+
+        const formData = new FormData();
+        formData.append('user_wallet', userWallet);
+        formData.append('wallet', wallet);
+        formData.append('amount', amount);
+        formData.append('admin_fee', adminFee);
+
+        fetch('../backend/api/process-withdrawal.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.innerText = "Request Withdrawal";
+
+            if(data.status === 'success') {
+                msg.style.color = "green";
+                msg.innerText = "✅ " + data.message;
+                document.getElementById('amount').value = '';
+                setTimeout(() => {
+                    loadHistory();
+                    msg.innerText = '';
+                }, 3000);
+            } else {
+                msg.style.color = "red";
+                msg.innerText = "❌ " + data.message;
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.innerText = "Request Withdrawal";
+            msg.style.color = "red";
+            msg.innerText = "❌ Server Error";
+            console.error(err);
+        });
+    }
+
+    function loadHistory() {
+        if(!userWallet) return;
+        
+        fetch(`../backend/api/get-withdrawal-history.php?wallet=${userWallet}`)
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.getElementById('historyList');
+            
+            if(data.status === 'success' && data.data.length > 0) {
+                tbody.innerHTML = '';
+                
+                data.data.forEach(item => {
+                    const row = document.createElement('tr');
+                    
+                    let statusBadge = '';
+                    if(item.status === 'PENDING') {
+                        statusBadge = '<span class="badge-pending">PENDING</span>';
+                    } else if(item.status === 'APPROVED') {
+                        statusBadge = '<span class="badge-paid">APPROVED</span>';
+                    } else {
+                        statusBadge = '<span class="badge-rejected">REJECTED</span>';
+                    }
+                    
+                    const date = new Date(item.created_at).toLocaleDateString('en-US');
+                    
+                    row.innerHTML = `
+                        <td>$${parseFloat(item.amount).toFixed(2)}</td>
+                        <td>${statusBadge}</td>
+                        <td>${date}</td>
+                        
+                    `;
+                    
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: #64748b;">No withdrawal history</td></tr>';
+            }
+        })
+        .catch(err => {
+            console.error('History load error:', err);
+            document.getElementById('historyList').innerHTML = '<tr><td colspan="4" style="text-align:center; color: #ef4444;">Error loading history</td></tr>';
+        });
+    }
+</script>
+
+</body>
+</html>

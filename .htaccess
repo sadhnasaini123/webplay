@@ -1,0 +1,29 @@
+RewriteEngine On
+
+# 1. Agar request POST hai, toh kisi bhi tarah ka redirect mat karo
+# Ye line aapke signup form data ko protect karegi
+RewriteCond %{REQUEST_METHOD} POST
+RewriteRule .? - [S=2]
+
+# 2. Remove .html extension (Internal Rewrite only, no 301 redirect)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.html -f
+RewriteRule ^([^\.]+)$ $1.html [NC,L]
+
+# 3. Remove .php extension (Internal Rewrite only)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^([^\.]+)$ $1.php [NC,L]
+
+# 4. Optional: Sirf GET requests ko redirect karein (SEO ke liye)
+# Isse browser ki address bar saaf rahegi, lekin POST block nahi hoga
+RewriteCond %{REQUEST_METHOD} !POST
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+(.+)\.(html|php) [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php81” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php81 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
